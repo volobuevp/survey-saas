@@ -41,6 +41,11 @@ class RequestContextMiddleware:
                 status_holder["code"] = message["status"]
                 headers = list(message.get("headers", []))
                 headers.append((b"x-request-id", request_id.encode("ascii")))
+                is_static = scope.get("path", "").startswith("/static")
+                has_cache_header = any(name.lower() == b"cache-control" for name, _ in headers)
+                if not is_static and not has_cache_header:
+                    # Динамика (HTML и JSON) не кэшируется; статику пусть кэширует браузер.
+                    headers.append((b"cache-control", b"no-store"))
                 message["headers"] = headers
             await send(message)
 

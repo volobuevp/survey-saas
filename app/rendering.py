@@ -51,9 +51,14 @@ def render(
         "settings": request.app.state.settings,
         **(context or {}),
     }
-    return request.app.state.templates.TemplateResponse(
+    response = request.app.state.templates.TemplateResponse(
         request=request, name=template, context=payload, status_code=status_code
     )
+    # Динамические страницы не кэшируем: иначе после изменения данных браузер
+    # показывает старую статистику и старые списки.
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    response.headers["Vary"] = "Cookie"
+    return response
 
 
 def json_error(
@@ -70,6 +75,7 @@ def json_error(
             "error": {"code": code, "message": message, "details": details or {}},
             "request_id": request_id,
         },
+        headers={"Cache-Control": "no-store"},
     )
 
 

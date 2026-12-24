@@ -64,6 +64,20 @@ def test_validation_error_html_page(client) -> None:
     assert "email" in response.text.lower() or "формат" in response.text.lower()
 
 
+def test_dynamic_pages_are_not_cached(auth_client) -> None:
+    page = auth_client.get("/dashboard")
+    assert page.headers["cache-control"].startswith("no-store")
+
+    api = auth_client.get("/api/surveys")
+    assert api.headers["cache-control"] == "no-store"
+
+
+def test_static_files_may_be_cached(client) -> None:
+    static = client.get("/static/style.css")
+    assert static.status_code == 200
+    assert "no-store" not in static.headers.get("cache-control", "")
+
+
 def test_request_id_header_present_on_success(client) -> None:
     response = client.get("/health")
     assert response.status_code == 200
