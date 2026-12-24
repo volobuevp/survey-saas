@@ -62,12 +62,13 @@ async def submit_survey(
             session, survey, SubmissionIn(answers=answers), respondent_token
         )
     except AppError as exc:
+        # Ошибки по полям показываем в форме; общий отказ — одним баннером сверху.
         return render(
             request,
             "public/survey.html",
             {
                 "survey": survey,
-                "errors": exc.details or {"_form": [exc.message]},
+                "errors": exc.details,
                 "submitted_values": submitted,
                 "closed": isinstance(exc, (Conflict, NotFound)),
                 "notice": exc.message,

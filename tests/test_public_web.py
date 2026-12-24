@@ -123,6 +123,7 @@ def test_duplicate_submit_blocked(client, app) -> None:
     second = client.post(f"/s/{token}", data=payload, follow_redirects=False)
     assert second.status_code == 409
     assert "уже отправлены" in second.text
+    assert second.text.count("уже отправлены") == 1, "отказ должен быть показан один раз"
 
 
 def test_closed_survey_rejects(client, app) -> None:
