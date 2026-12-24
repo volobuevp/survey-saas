@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} — {{ title }}{% endblock %}
+{% block content %}
+<section class="card empty center">
+  <p class="error-code">{{ status_code }}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  {% if hint %}<p class="muted">{{ hint }}</p>{% endif %}
+
+  {% if details %}
+    <ul class="error-details">
+      {% for field, messages in details.items() %}
+        <li><strong>{{ field }}</strong>: {{ messages|join(' ') }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p class="small muted">Код обращения: {{ request_id }}</p>
+  <a class="btn btn-primary" href="/dashboard">На главную</a>
+</section>
+{% endblock %}
