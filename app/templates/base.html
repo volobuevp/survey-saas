@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Survey SaaS{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/dashboard">Survey<span>SaaS</span></a>
+  {% if current_user %}
+    <nav class="topbar-actions">
+      <span class="muted">{{ current_user.email }}</span>
+      <a class="btn btn-ghost" href="/dashboard">Мои опросы</a>
+      <a class="btn btn-primary" href="/surveys/new">Новый опрос</a>
+      <form method="post" action="/logout" class="inline">
+        <button class="btn btn-ghost" type="submit">Выйти</button>
+      </form>
+    </nav>
+  {% endif %}
+</header>
+
+<main class="page">
+  {% if flash %}
+    <div class="flash flash-{{ flash.level }}" role="status">{{ flash.message }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>Survey SaaS — учебный проект: FastAPI, SQLAlchemy, SQLite, Jinja2</span>
+</footer>
+</body>
+</html>

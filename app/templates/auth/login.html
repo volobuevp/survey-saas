@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Вход — Survey SaaS{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Вход</h1>
+  <p class="muted">Войдите, чтобы создавать опросы и смотреть статистику.</p>
+
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/login" class="stack">
+    <label>Email
+      <input type="email" name="email" value="{{ email }}" required autocomplete="email" maxlength="254">
+    </label>
+    <label>Пароль
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <input type="hidden" name="next" value="{{ request.query_params.get('next', '') }}">
+    <button class="btn btn-primary" type="submit">Войти</button>
+  </form>
+
+  <p class="muted">Нет аккаунта? <a href="/register">Зарегистрироваться</a></p>
+</section>
+{% endblock %}

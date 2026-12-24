@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Survey SaaS{% endblock %}
+{% block content %}
+<section class="card auth-card">
+  <h1>Регистрация</h1>
+  <p class="muted">Один аккаунт — все ваши опросы и статистика.</p>
+
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/register" class="stack">
+    <label>Email
+      <input type="email" name="email" value="{{ email }}" required autocomplete="email" maxlength="254">
+    </label>
+    <label>Пароль
+      <input type="password" name="password" required minlength="{{ settings.password_min_length }}" autocomplete="new-password">
+      <small class="muted">От {{ settings.password_min_length }} до {{ settings.password_max_length }} символов.</small>
+    </label>
+    <label>Пароль ещё раз
+      <input type="password" name="password_repeat" required minlength="{{ settings.password_min_length }}" autocomplete="new-password">
+    </label>
+    <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+  </form>
+
+  <p class="muted">Уже есть аккаунт? <a href="/login">Войти</a></p>
+</section>
+{% endblock %}
