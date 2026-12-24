@@ -1,11 +1,31 @@
-﻿$ErrorActionPreference = "Stop"
-# Запуск одной командой: .\run.ps1
-# Открывает сервис на http://127.0.0.1:8000
+﻿﻿$ErrorActionPreference = "Stop"
+# Запуск одной командой или ярлыком: .\run.ps1
+# Если сервис уже работает — просто открывает его в браузере.
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
+$url = "http://127.0.0.1:8000"
 $python = Join-Path $root "venv\Scripts\python.exe"
+
+function Test-ServicePort {
+    param([string]$HostName = "127.0.0.1", [int]$Port = 8000)
+    try {
+        $client = New-Object System.Net.Sockets.TcpClient
+        $client.Connect($HostName, $Port)
+        $client.Close()
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+if (Test-ServicePort) {
+    Write-Host "Сервис уже запущен: $url" -ForegroundColor Green
+    Start-Process $url
+    exit 0
+}
+
 if (-not (Test-Path $python)) {
     Write-Host "Виртуальное окружение не найдено. Создайте его:" -ForegroundColor Yellow
     Write-Host "  python -m venv venv"
@@ -22,5 +42,22 @@ if (-not (Test-Path (Join-Path $root ".env"))) {
 }
 
 $env:PYTHONUTF8 = "1"
-Write-Host "Сервис: http://127.0.0.1:8000  (документация API: /api/docs)" -ForegroundColor Green
+
+# Браузер открываем в фоне, когда сервер уже поднялся: иначе первый экран — ошибка соединения.
+Start-Job -ScriptBlock {
+    param($target)
+    for ($i = 0; $i -lt 20; $i++) {
+        Start-Sleep -Milliseconds 500
+        try {
+            $client = New-Object System.Net.Sockets.TcpClient
+            $client.Connect("127.0.0.1", 8000)
+            $client.Close()
+            Start-Process $target
+            break
+        } catch { }
+    }
+} -ArgumentList $url | Out-Null
+
+Write-Host "Сервис: $url   (документация API: /api/docs)" -ForegroundColor Green
+Write-Host "Остановить: Ctrl+C в этом окне" -ForegroundColor DarkGray
 & $python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
