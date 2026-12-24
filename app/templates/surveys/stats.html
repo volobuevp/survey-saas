@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Статистика — {{ survey.title }}{% endblock %}
+{% block head %}<script src="/static/vendor/chart.umd.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Статистика: {{ survey.title }}</h1>
+    <p class="muted">Опрос {{ {'draft': 'в черновике', 'published': 'опубликован', 'closed': 'закрыт'}[survey.status] }}</p>
+  </div>
+  <a class="btn btn-ghost" href="/surveys/{{ survey.id }}">К опросу</a>
+</div>
+
+<section class="metrics-row">
+  <div class="card metric"><span class="metric-value">{{ stats.total_responses }}</span><span class="muted">ответов</span></div>
+  <div class="card metric"><span class="metric-value">{{ stats.questions|length }}</span><span class="muted">вопросов</span></div>
+  <div class="card metric"><span class="metric-value">{{ stats.average_answers }}</span><span class="muted">ответов на респондента</span></div>
+</section>
+
+{% if stats.total_responses == 0 %}
+  <div class="flash flash-info">Ответов пока нет. Отправьте ссылку респондентам — цифры появятся автоматически.</div>
+{% endif %}
+
+{% for stat in stats.questions %}
+  <section class="card">
+    <h2>{{ loop.index }}. {{ stat.question.text }}</h2>
+    <p class="muted">Ответили: {{ stat.answered }}</p>
+
+    {% if stat.options %}
+      <div class="chart-wrap"><canvas id="chart-{{ stat.question.id }}"></canvas></div>
+      <table class="table">
+        <thead><tr><th>Вариант</th><th>Выбрали</th><th>Доля</th></tr></thead>
+        <tbody>
+          {% for option in stat.options %}
+            <tr><td>{{ option.text }}</td><td>{{ option.count }}</td><td>{{ option.percent }}%</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      {% if stat.texts %}
+        <ul class="texts">
+          {% for created_at, text in stat.texts %}
+            <li><span class="muted">{{ created_at.strftime('%d.%m %H:%M') }}</span> — {{ text }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Текстовых ответов пока нет.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endfor %}
+
+<section class="card">
+  <h2>Последние отправки</h2>
+  {% if stats.recent %}
+    <table class="table">
+      <thead><tr><th>#</th><th>Когда</th></tr></thead>
+      <tbody>
+        {% for item in stats.recent %}
+          <tr><td>{{ item.id }}</td><td>{{ item.created_at.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Отправок ещё не было.</p>
+  {% endif %}
+</section>
+
+<script id="chart-data" type="application/json">{{ chart_data|tojson }}</script>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    var payload = JSON.parse(document.getElementById('chart-data').textContent || '[]');
+    if (!window.Chart) { return; }
+    payload.forEach(function (item, index) {
+      var canvas = document.querySelectorAll('canvas')[index];
+      if (!canvas) { return; }
+      new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: item.labels,
+          datasets: [{ label: 'Выбрали', data: item.values, backgroundColor: '#2563eb', borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

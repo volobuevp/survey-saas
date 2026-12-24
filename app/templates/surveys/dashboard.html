@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Мои опросы — Survey SaaS{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Мои опросы</h1>
+  <a class="btn btn-primary" href="/surveys/new">Создать опрос</a>
+</div>
+
+{% if not summaries %}
+  <section class="card empty">
+    <h2>Пока ни одного опроса</h2>
+    <p>Создайте первый: название, пара вопросов — и ссылка готова к отправке.</p>
+    <a class="btn btn-primary" href="/surveys/new">Создать опрос</a>
+  </section>
+{% else %}
+  <div class="survey-grid">
+    {% for item in summaries %}
+      <article class="card survey-card">
+        <header>
+          <span class="badge badge-{{ item.survey.status }}">{{ {'draft': 'черновик', 'published': 'опубликован', 'closed': 'закрыт'}[item.survey.status] }}</span>
+          <h2><a href="/surveys/{{ item.survey.id }}">{{ item.survey.title }}</a></h2>
+          {% if item.survey.description %}<p class="muted">{{ item.survey.description }}</p>{% endif %}
+        </header>
+        <dl class="metrics">
+          <div><dt>Вопросов</dt><dd>{{ item.questions }}</dd></div>
+          <div><dt>Ответов</dt><dd>{{ item.responses }}</dd></div>
+          <div><dt>Создан</dt><dd>{{ item.survey.created_at.strftime('%d.%m.%Y') }}</dd></div>
+        </dl>
+        <footer class="card-actions">
+          <a class="btn btn-ghost" href="/surveys/{{ item.survey.id }}">Открыть</a>
+          <a class="btn btn-ghost" href="/surveys/{{ item.survey.id }}/stats">Статистика</a>
+        </footer>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

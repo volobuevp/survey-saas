@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Новый опрос — Survey SaaS{% endblock %}
+{% block content %}
+<section class="card form-card">
+  <h1>Новый опрос</h1>
+  <p class="muted">Сначала название и описание, вопросы добавим на следующем шаге.</p>
+
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/surveys" class="stack">
+    <label>Название
+      <input name="title" value="{{ title }}" required maxlength="200" placeholder="Оценка поставщика за 2026 год">
+    </label>
+    <label>Описание
+      <textarea name="description" rows="3" maxlength="2000" placeholder="Зачем этот опрос и кто его проходит">{{ description }}</textarea>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Создать черновик</button>
+      <a class="btn btn-ghost" href="/dashboard">Отмена</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

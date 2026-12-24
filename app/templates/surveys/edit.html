@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }} — Survey SaaS{% endblock %}
+{% block head %}<script src="/static/survey.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <span class="badge badge-{{ survey.status }}">{{ {'draft': 'черновик', 'published': 'опубликован', 'closed': 'закрыт'}[survey.status] }}</span>
+    <h1>{{ survey.title }}</h1>
+    {% if survey.description %}<p class="muted">{{ survey.description }}</p>{% endif %}
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="/surveys/{{ survey.id }}/stats">Статистика</a>
+    {% if survey.status == 'draft' %}
+      <form method="post" action="/surveys/{{ survey.id }}/publish" class="inline">
+        <button class="btn btn-primary" type="submit">Опубликовать</button>
+      </form>
+    {% elif survey.status == 'published' %}
+      <form method="post" action="/surveys/{{ survey.id }}/close" class="inline"
+            onsubmit="return confirm('Закрыть опрос? Новые ответы приниматься не будут.');">
+        <button class="btn btn-ghost" type="submit">Закрыть опрос</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if survey.status == 'published' %}
+  <section class="card">
+    <h2>Публичная ссылка</h2>
+    <div class="link-row">
+      <input id="public-url" readonly value="{{ public_url }}">
+      <button class="btn btn-ghost" type="button" onclick="navigator.clipboard.writeText(document.getElementById('public-url').value); this.textContent='Скопировано';">Копировать</button>
+      <a class="btn btn-ghost" href="/s/{{ survey.public_token }}" target="_blank" rel="noopener">Открыть</a>
+    </div>
+    <p class="muted">Регистрация респонденту не нужна. Повторная отправка с того же браузера блокируется.</p>
+  </section>
+{% elif survey.status == 'closed' %}
+  <div class="flash flash-info">Опрос закрыт. Статистика доступна, ответы больше не принимаются.</div>
+{% endif %}
+
+<section class="card">
+  <h2>Вопросы ({{ survey.questions|length }})</h2>
+
+  {% if not survey.questions %}
+    <p class="muted">Пока нет вопросов. Добавьте первый — без него опубликовать не получится.</p>
+  {% endif %}
+
+  <ol class="questions">
+    {% for question in survey.questions %}
+      <li>
+        <div class="question-head">
+          <strong>{{ question.text }}</strong>
+          <span class="muted">
+            {{ {'single': 'один вариант', 'multiple': 'несколько вариантов', 'text': 'текстовый ответ'}[question.kind] }}
+            {% if question.required %}· обязательный{% endif %}
+          </span>
+        </div>
+        {% if question.options %}
+          <ul class="options">
+            {% for option in question.options %}<li>{{ option.text }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if survey.status == 'draft' %}
+          <form method="post" action="/surveys/{{ survey.id }}/questions/{{ question.id }}/delete" class="inline"
+                onsubmit="return confirm('Удалить вопрос?');">
+            <button class="btn btn-danger-ghost" type="submit">Удалить</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if survey.status == 'draft' %}
+<section class="card">
+  <h2>Добавить вопрос</h2>
+  <form method="post" action="/surveys/{{ survey.id }}/questions" class="stack" id="question-form">
+    <label>Текст вопроса
+      <input name="text" required maxlength="500" placeholder="Оцените сроки поставки">
+    </label>
+    <label>Тип вопроса
+      <select name="kind" id="question-kind">
+        <option value="single">Один вариант</option>
+        <option value="multiple">Несколько вариантов</option>
+        <option value="text">Текстовый ответ</option>
+      </select>
+    </label>
+    <label id="options-field">Варианты ответа — по одному в строке
+      <textarea name="options" rows="4" maxlength="3000" placeholder="Отлично&#10;Хорошо&#10;Плохо"></textarea>
+      <small class="muted">Для выбора нужно от 2 до 20 вариантов, для текстового вопроса — пусто.</small>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Добавить вопрос</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
