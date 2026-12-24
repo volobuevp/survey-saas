@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }} — опрос{% endblock %}
+{% block content %}
+<section class="card public-card">
+  <h1>{{ survey.title }}</h1>
+  {% if survey.description %}<p class="muted">{{ survey.description }}</p>{% endif %}
+
+  {% if notice %}<div class="flash flash-info" role="status">{{ notice }}</div>{% endif %}
+  {% if errors.get('_form') %}<div class="form-error" role="alert">{{ errors['_form'][0] }}</div>{% endif %}
+
+  {% if closed %}
+    <p class="muted">Форма недоступна.</p>
+  {% else %}
+  <form method="post" action="/s/{{ survey.public_token }}" class="stack" novalidate>
+    {% for question in survey.questions %}
+      {% set field = 'q_' ~ question.id %}
+      <fieldset class="question-block">
+        <legend>
+          {{ loop.index }}. {{ question.text }}
+          {% if question.required %}<span class="required" title="Обязательный вопрос">*</span>{% endif %}
+        </legend>
+
+        {% if errors.get(field) %}<div class="form-error">{{ errors[field][0] }}</div>{% endif %}
+
+        {% if question.kind == 'single' %}
+          {% for option in question.options %}
+            <label class="choice">
+              <input type="radio" name="{{ field }}" value="{{ option.id }}"
+                     {% if submitted_values.get(question.id) and option.id|string in submitted_values[question.id] %}checked{% endif %}
+                     {% if question.required %}required{% endif %}>
+              <span>{{ option.text }}</span>
+            </label>
+          {% endfor %}
+        {% elif question.kind == 'multiple' %}
+          {% for option in question.options %}
+            <label class="choice">
+              <input type="checkbox" name="{{ field }}" value="{{ option.id }}"
+                     {% if submitted_values.get(question.id) and option.id|string in submitted_values[question.id] %}checked{% endif %}>
+              <span>{{ option.text }}</span>
+            </label>
+          {% endfor %}
+        {% else %}
+          <textarea name="{{ field }}" rows="4" maxlength="5000"
+                    {% if question.required %}required{% endif %}
+                    placeholder="Ваш ответ">{{ (submitted_values.get(question.id) or [''])[0] }}</textarea>
+        {% endif %}
+      </fieldset>
+    {% endfor %}
+
+    <button class="btn btn-primary btn-wide" type="submit">Отправить ответы</button>
+    <p class="muted small">Ответы сохраняются анонимно. Повторная отправка с этого браузера недоступна.</p>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

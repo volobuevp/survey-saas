@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Спасибо — {{ survey.title }}{% endblock %}
+{% block content %}
+<section class="card empty center">
+  <h1>Спасибо!</h1>
+  <p>Ответы по опросу «{{ survey.title }}» сохранены.</p>
+  <p class="muted">Можно закрыть страницу.</p>
+</section>
+{% endblock %}
